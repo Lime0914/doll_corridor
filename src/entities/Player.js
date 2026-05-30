@@ -54,6 +54,10 @@ export class Player {
     this.growthCurses = {};
     this.redThreadStacks = 0;
     this.weaponSwapBoostTimer = 0;
+    this.activeAttackSpeedTimer = 0;
+    this.overheatSlowPending = false;
+    this.dashAttackBoostTimer = 0;
+    this.snappedPatternCooldown = 0;
   }
 
   get currentWeapon() {
@@ -93,6 +97,15 @@ export class Player {
     this.mirrorShardCooldown = Math.max(0, this.mirrorShardCooldown - deltaTime);
     this.activeItemCooldown = Math.max(0, this.activeItemCooldown - deltaTime);
     this.weaponSwapBoostTimer = Math.max(0, this.weaponSwapBoostTimer - deltaTime);
+    this.dashAttackBoostTimer = Math.max(0, this.dashAttackBoostTimer - deltaTime);
+    this.snappedPatternCooldown = Math.max(0, this.snappedPatternCooldown - deltaTime);
+    if (this.activeAttackSpeedTimer > 0) {
+      this.activeAttackSpeedTimer = Math.max(0, this.activeAttackSpeedTimer - deltaTime);
+      if (this.activeAttackSpeedTimer <= 0 && this.overheatSlowPending) {
+        this.overheatSlowPending = false;
+        this.applySlow(3, 0.9);
+      }
+    }
 
     const previousWeaponIndex = this.currentWeaponIndex;
     for (let index = 0; index < this.weaponSlots.length; index += 1) {
@@ -118,6 +131,9 @@ export class Player {
         x: normalized.x * 560,
         y: normalized.y * 560
       };
+      if (this.itemEffects.sewingOil) {
+        this.dashAttackBoostTimer = 1;
+      }
     }
 
     const redThreadSpeed = 1 + (this.redThreadStacks || 0) * 0.03;
@@ -182,6 +198,11 @@ export class Player {
       this.createShadowBurst(game);
     }
 
+    if (game && this.itemEffects.snappedPattern && this.snappedPatternCooldown <= 0) {
+      this.snappedPatternCooldown = 8;
+      this.createThreadBurst(game);
+    }
+
     return true;
   }
 
@@ -194,6 +215,8 @@ export class Player {
     let multiplier = this.attackSpeedMultiplier;
     multiplier *= 1 + (this.redThreadStacks || 0) * 0.04;
     if (this.weaponSwapBoostTimer > 0) multiplier *= 1.2;
+    if (this.activeAttackSpeedTimer > 0) multiplier *= 1.35;
+    if (this.dashAttackBoostTimer > 0) multiplier *= 1.08;
     if (this.itemEffects.smallClothHeart) {
       if (this.hp <= 1) multiplier *= 1.28;
       else if (this.hp <= 2) multiplier *= 1.18;
@@ -240,6 +263,18 @@ export class Player {
       }
     }
     game.addRadialEffect(this.x, this.y, radius, "#6f5f9e");
+  }
+
+  createThreadBurst(game) {
+    const radius = 75;
+    for (const enemy of game.enemies) {
+      if (enemy.isDead) continue;
+      const dist = Math.hypot(enemy.x - this.x, enemy.y - this.y);
+      if (dist <= radius + enemy.radius) {
+        enemy.takeDamage(8, game);
+      }
+    }
+    game.addRadialEffect(this.x, this.y, radius, "#7ef0d6");
   }
 
   draw(ctx) {

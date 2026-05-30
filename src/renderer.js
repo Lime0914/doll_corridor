@@ -400,6 +400,21 @@ export class Renderer {
     if (weapon.id === "puppeteer_scissors") {
       return `스킬 수치: 처형 ${Math.round(weapon.skill.executeThreshold * 100)}% / 보스 피해 ${weapon.skill.bossDamage}`;
     }
+    if (weapon.id === "rusty_cutting_knife") {
+      return `스킬 수치: 피해 ${weapon.skill.damage} / 사거리 ${weapon.skill.range}`;
+    }
+    if (weapon.id === "needle_gun") {
+      return `스킬 수치: 바늘 ${weapon.skill.count}개 / 개당 피해 ${weapon.skill.damage}`;
+    }
+    if (weapon.id === "thread_saw") {
+      return `스킬 수치: 피해 ${weapon.skill.damage} / 둔화 ${weapon.skill.slowDuration}초`;
+    }
+    if (weapon.id === "large_rusty_needle") {
+      return `스킬 수치: 피해 ${weapon.skill.damage} / 돌진 ${weapon.skill.range}`;
+    }
+    if (weapon.id === "sewing_handle") {
+      return `스킬 수치: ${weapon.skill.hits}연타 / 개당 피해 ${weapon.skill.damage}`;
+    }
     return "";
   }
 

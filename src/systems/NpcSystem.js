@@ -17,20 +17,31 @@ const secondFloorEncounterWeights = [
   { id: "button_trader_doll", weight: 10 },
   { id: "quiet_music_box_doll", weight: 10 }
 ];
-const firstFloorEncounterNpcs = encounterNpcs.filter(
-  (npc) => !["half_sewn_assistant_doll", "rusty_sewing_keeper"].includes(npc.id)
-);
+const firstFloorEncounterNpcs = encounterNpcs.filter((npc) => (npc.minFloor || 1) <= 1);
 
 function pickWeightedNpc(weights) {
-  const total = weights.reduce((sum, entry) => sum + entry.weight, 0);
+  const availableWeights = weights.filter((entry) => {
+    const npc = encounterNpcs.find((candidate) => candidate.id === entry.id);
+    return npc && (npc.minFloor || 1) <= 2;
+  });
+  const total = availableWeights.reduce((sum, entry) => sum + entry.weight, 0);
   let roll = Math.random() * total;
-  for (const entry of weights) {
+  for (const entry of availableWeights) {
     roll -= entry.weight;
     if (roll <= 0) {
       return encounterNpcs.find((npc) => npc.id === entry.id) || pick(encounterNpcs);
     }
   }
   return pick(encounterNpcs);
+}
+
+function floorAvailable(pool, game) {
+  return pool.filter((item) => (item.minFloor || 1) <= (game?.currentFloor || 1));
+}
+
+function pickFloorItem(pool, game) {
+  const available = floorAvailable(pool, game);
+  return pick(available.length ? available : pool.filter((item) => !item.minFloor || item.minFloor <= 1));
 }
 
 export class NpcSystem {
@@ -126,7 +137,7 @@ export class NpcSystem {
     }
 
     if (effect === "random_item") {
-      const item = pick(commonItems);
+      const item = pickFloorItem(commonItems, game);
       item.apply(player, game);
       game.recordItemAcquired(item);
       this.finishEncounter(npc, game, `${item.name} 획득: ${item.description}`);
@@ -178,7 +189,7 @@ export class NpcSystem {
         player.hp = Math.min(player.maxHp, player.hp + 1);
         this.finishEncounter(npc, game, "단추 장사 인형이 예비 솜을 건넸다. 체력 1 회복.");
       } else {
-        const item = pick(passiveItems);
+        const item = pickFloorItem(passiveItems, game);
         item.apply(player, game);
         game.recordItemAcquired(item);
         this.finishEncounter(npc, game, `${item.name} 획득: ${item.description}`);
@@ -186,7 +197,7 @@ export class NpcSystem {
     }
 
     if (effect === "large_trade") {
-      const item = pick(riskyItems);
+      const item = pickFloorItem(riskyItems, game);
       item.apply(player, game);
       game.recordItemAcquired(item);
       this.finishEncounter(npc, game, `${item.name} 획득: ${item.description}`);
@@ -406,7 +417,7 @@ export class NpcSystem {
     }
 
     if (effect === "keeper_button_insert") {
-      const item = pick(passiveItems);
+      const item = pickFloorItem(passiveItems, game);
       item.apply(player, game);
       game.recordItemAcquired(item);
       this.finishEncounter(npc, game, `${item.name} 획득: ${item.description}`);
@@ -418,14 +429,14 @@ export class NpcSystem {
         return;
       }
       player.hp -= 1;
-      const item = pick(riskyItems);
+      const item = pickFloorItem(riskyItems, game);
       item.apply(player, game);
       game.recordItemAcquired(item);
       this.finishEncounter(npc, game, `${item.name} 획득: ${item.description}`);
     }
 
     if (effect === "keeper_convert") {
-      const item = pick(riskyItems);
+      const item = pickFloorItem(riskyItems, game);
       item.apply(player, game);
       game.recordItemAcquired(item);
       this.finishEncounter(npc, game, `재봉틀이 보상을 다시 박음질했다. ${item.name} 획득.`);
@@ -668,7 +679,7 @@ export class NpcSystem {
   }
 
   grantItemById(itemId, game) {
-    const item = items.find((entry) => entry.id === itemId) || pick(commonItems);
+    const item = items.find((entry) => entry.id === itemId) || pickFloorItem(commonItems, game);
     item.apply(game.player, game);
     game.recordItemAcquired(item);
     return item;

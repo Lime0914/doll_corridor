@@ -75,13 +75,13 @@ export class RoomSystem {
     }
 
     if (room.type === "reward") {
-      const reward = game.dropSystem.getRandomItem();
+      const reward = game.dropSystem.getRandomItem(game);
       game.items.push(game.itemSystem.createReward(reward, game.width / 2, game.height / 2));
       game.message = "소품실 중앙에서 빛나는 물건이 기다린다.";
     }
 
     if (room.type === "weapon") {
-      const weapon = game.dropSystem.getRandomWeapon(game.player);
+      const weapon = game.dropSystem.getRandomWeapon(game.player, game);
       const reward = game.dropSystem.createWeaponReward(weapon);
       game.items.push(game.itemSystem.createReward(reward, game.width / 2, game.height / 2));
       game.message = "무기 보관실에 낯선 도구가 놓여 있다.";
@@ -166,7 +166,7 @@ export class RoomSystem {
         game.player.coins += 15 + Math.floor(Math.random() * 6);
         game.items.push(game.itemSystem.createReward(game.dropSystem.createHealReward(1), miniboss.x - 42, miniboss.y + 18, { roomReward: false }));
         if (Math.random() < 0.7) {
-          game.items.push(game.itemSystem.createReward(game.dropSystem.getRandomItem(), miniboss.x + 42, miniboss.y + 18, { roomReward: false }));
+          game.items.push(game.itemSystem.createReward(game.dropSystem.getRandomItem(game), miniboss.x + 42, miniboss.y + 18, { roomReward: false }));
         }
         game.message = "실패작 27호가 무너지고 공방 보상이 떨어졌다.";
       };

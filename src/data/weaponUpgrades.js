@@ -49,5 +49,71 @@ export const weaponUpgrades = {
       }
     },
     blacksmithLine: "날을 맞물리게 했다. 이제 닫히는 순간, 작은 막 하나쯤은 끝낼 수 있겠지."
+  },
+  rusty_cutting_knife: {
+    upgradedName: "붉게 간 재단칼",
+    color: "#e05f5f",
+    changes: {
+      damage: 16,
+      range: 98,
+      skill: {
+        damage: 30,
+        range: 300
+      }
+    },
+    blacksmithLine: "재단칼에 붉은 날을 세웠다. 이제 자른 자리는 더 오래 벌어진다."
+  },
+  needle_gun: {
+    upgradedName: "연발 바늘총",
+    color: "#fff4cf",
+    changes: {
+      damage: 5,
+      cooldown: 0.14,
+      projectileSpeed: 660,
+      skill: {
+        count: 12
+      }
+    },
+    blacksmithLine: "바늘총의 박자를 더 촘촘하게 맞췄다. 한 번 당기면 더 많은 바늘이 날아간다."
+  },
+  thread_saw: {
+    upgradedName: "강철 실톱",
+    color: "#9ff5e2",
+    changes: {
+      damage: 9,
+      cooldown: 0.2,
+      skill: {
+        damage: 22,
+        slowDuration: 5
+      }
+    },
+    blacksmithLine: "실톱을 더 팽팽하게 당겼다. 부드러운 실이 더 오래 살을 기억할 거다."
+  },
+  large_rusty_needle: {
+    upgradedName: "붉은 대바늘",
+    color: "#e89292",
+    changes: {
+      damage: 24,
+      range: 132,
+      skill: {
+        damage: 34,
+        range: 250,
+        bindDuration: 1
+      }
+    },
+    blacksmithLine: "대바늘 끝을 다시 벼렸다. 찌른 뒤에는 쉽게 빠지지 않을 거다."
+  },
+  sewing_handle: {
+    upgradedName: "과열된 손잡이",
+    color: "#ffbf6b",
+    changes: {
+      damage: 6,
+      cooldown: 0.16,
+      skill: {
+        hits: 8,
+        range: 94
+      }
+    },
+    blacksmithLine: "손잡이가 과열될 만큼 빠르게 돌아간다. 멈출 때까지 조심해라."
   }
 };

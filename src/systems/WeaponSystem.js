@@ -25,13 +25,15 @@ export class WeaponSystem {
     }
 
     if (game.input.wasPressed("q") && game.player.activeItemCooldown <= 0) {
-      game.enemyProjectiles.length = 0;
-      if (game.player.activeItem?.id === "old_music_box") {
-        this.useOldMusicBox(game);
-      } else {
+      const activeId = game.player.activeItem?.id;
+      if (activeId === "old_music_box") this.useOldMusicBox(game);
+      else if (activeId === "portable_needle_case") this.usePortableNeedleCase(game);
+      else if (activeId === "tangled_thread_bomb") this.useTangledThreadBomb(game);
+      else if (activeId === "overheated_handle") this.useOverheatedHandle(game);
+      else {
         game.enemyProjectiles.length = 0;
         game.player.activeItemCooldown = 10;
-        game.message = "검은 커튼이 적 탄환을 삼켰다.";
+        game.message = "검은 커튼이 잠깐 적의 투사체를 삼켰다.";
       }
     }
   }
@@ -60,6 +62,15 @@ export class WeaponSystem {
       damage += 5;
       player.battleReadyFirstHit = false;
       game.addRadialEffect(enemy.x, enemy.y, 54, "#d9b36b");
+    }
+
+    if (player.itemEffects.tangledSpool) {
+      if (enemy.statusEffects?.bind) damage *= 1.18;
+      else if (enemy.statusEffects?.slow) damage *= 1.1;
+    }
+
+    if (player.itemEffects.oldCuttingBlade && enemy.hp / enemy.maxHp <= 0.2) {
+      damage *= enemy.maxHp >= 240 || enemy.id === "raised_actor" || enemy.id === "madam_stitch" ? 1.1 : 1.25;
     }
 
     enemy.takeDamage(damage, game, statusEffect);
@@ -204,6 +215,121 @@ export class WeaponSystem {
         maxTimer: 0.22
       });
     }
+
+    if (weapon.id === "rusty_cutting_knife") {
+      const end = pointAt(player, player.facingAngle, weapon.skill.range);
+      for (const enemy of game.enemies) {
+        if (circleNearLine(enemy, player, end, 20)) {
+          this.applyPlayerDamage(enemy, this.rollDamage(player, weapon.skill.damage), game, "bleed");
+        }
+      }
+      game.clearThreadZonesNear(player.x, player.y, weapon.skill.range * 0.35);
+      game.attackEffects.push({
+        type: "line",
+        x: player.x,
+        y: player.y,
+        endX: end.x,
+        endY: end.y,
+        color: "rgba(255, 91, 109, 0.72)",
+        timer: 0.2,
+        maxTimer: 0.2
+      });
+    }
+
+    if (weapon.id === "needle_gun") {
+      const count = weapon.skill.count ?? 9;
+      for (let index = 0; index < count; index += 1) {
+        const offset = (index - (count - 1) / 2) * 0.14;
+        game.projectiles.push(
+          new Projectile({
+            x: player.x,
+            y: player.y,
+            angle: player.facingAngle + offset,
+            speed: 560 + Math.random() * 90,
+            damage: this.rollDamage(player, weapon.skill.damage),
+            radius: 4,
+            owner: "player",
+            statusEffect: "bleed",
+            color: "#f5efe4",
+            life: 1.25,
+            maxDistance: 420
+          })
+        );
+      }
+      game.addRadialEffect(player.x, player.y, 70, "#f5efe4");
+    }
+
+    if (weapon.id === "thread_saw") {
+      const end = pointAt(player, player.facingAngle, weapon.skill.range);
+      for (const enemy of game.enemies) {
+        if (circleNearLine(enemy, player, end, 16)) {
+          this.applyPlayerDamage(enemy, this.rollDamage(player, weapon.skill.damage), game, "armor_break");
+          game.statusEffectSystem.apply(enemy, "slow", {
+            duration: weapon.skill.slowDuration ?? 4,
+            speedMultiplier: 0.58
+          });
+        }
+      }
+      game.attackEffects.push({
+        type: "line",
+        x: player.x,
+        y: player.y,
+        endX: end.x,
+        endY: end.y,
+        color: "rgba(126, 240, 214, 0.78)",
+        timer: 0.38,
+        maxTimer: 0.38
+      });
+    }
+
+    if (weapon.id === "large_rusty_needle") {
+      const start = { x: player.x, y: player.y };
+      const end = pointAt(player, player.facingAngle, weapon.skill.range);
+      for (const enemy of game.enemies) {
+        if (circleNearLine(enemy, start, end, 22)) {
+          this.applyPlayerDamage(enemy, this.rollDamage(player, weapon.skill.damage), game, "bind");
+        }
+      }
+      player.x = end.x;
+      player.y = end.y;
+      game.addRadialEffect(player.x, player.y, 54, "#f5efe4");
+      game.attackEffects.push({
+        type: "line",
+        x: start.x,
+        y: start.y,
+        endX: end.x,
+        endY: end.y,
+        color: "rgba(245, 239, 228, 0.72)",
+        timer: 0.18,
+        maxTimer: 0.18
+      });
+    }
+
+    if (weapon.id === "sewing_handle") {
+      const hits = weapon.skill.hits ?? 6;
+      const angle = player.facingAngle;
+      for (let hit = 0; hit < hits; hit += 1) {
+        for (const enemy of game.enemies) {
+          if (!circleInArc(player, enemy, weapon.skill.range, angle, Math.PI * 0.82)) continue;
+          this.applyPlayerDamage(enemy, this.rollDamage(player, weapon.skill.damage), game, "slow");
+          if (hit === hits - 1) {
+            enemy.x += Math.cos(angle) * 32;
+            enemy.y += Math.sin(angle) * 32;
+          }
+        }
+      }
+      game.attackEffects.push({
+        type: "arc",
+        x: player.x,
+        y: player.y,
+        angle,
+        range: weapon.skill.range,
+        arc: Math.PI * 0.82,
+        color: "rgba(217, 179, 107, 0.58)",
+        timer: 0.28,
+        maxTimer: 0.28
+      });
+    }
   }
 
   useOldMusicBox(game) {
@@ -221,5 +347,50 @@ export class WeaponSystem {
     game.player.activeItemCooldown = 28;
     game.addRadialEffect(game.player.x, game.player.y, 150, "#9edaff");
     game.message = `낡은 오르골이 ${duration}초 동안 회랑의 박자를 늦췄다.`;
+  }
+
+  usePortableNeedleCase(game) {
+    const radius = 120;
+    for (const enemy of game.enemies) {
+      const dist = Math.hypot(enemy.x - game.player.x, enemy.y - game.player.y);
+      if (!enemy.isDead && dist <= radius + enemy.radius) {
+        this.applyPlayerDamage(enemy, 8, game, "bleed");
+      }
+    }
+    game.player.activeItemCooldown = game.player.activeItem.cooldown;
+    game.addRadialEffect(game.player.x, game.player.y, radius, "#f5efe4");
+    game.message = "휴대용 바늘통이 쏟아져 주변 적에게 출혈을 남겼다.";
+  }
+
+  useTangledThreadBomb(game) {
+    const target = pointAt(game.player, game.player.facingAngle, 145);
+    const radius = 85;
+    for (const enemy of game.enemies) {
+      const dist = Math.hypot(enemy.x - target.x, enemy.y - target.y);
+      if (!enemy.isDead && dist <= radius + enemy.radius) {
+        this.applyPlayerDamage(enemy, 6, game);
+        game.statusEffectSystem.apply(enemy, "slow", {
+          duration: 5,
+          speedMultiplier: 0.65
+        });
+      }
+    }
+    game.spawnThreadZone(target.x, target.y, radius, 5, {
+      affectsPlayer: false,
+      affectsEnemies: true,
+      enemySlowMultiplier: 0.65,
+      enemySlowDuration: 0.5
+    });
+    game.player.activeItemCooldown = game.player.activeItem.cooldown;
+    game.addRadialEffect(target.x, target.y, radius, "#7ef0d6");
+    game.message = "엉킨 실폭탄이 터져 적의 발을 묶었다.";
+  }
+
+  useOverheatedHandle(game) {
+    game.player.activeAttackSpeedTimer = 5;
+    game.player.overheatSlowPending = true;
+    game.player.activeItemCooldown = game.player.activeItem.cooldown;
+    game.addRadialEffect(game.player.x, game.player.y, 96, "#d9b36b");
+    game.message = "과속 태엽이 감겼다. 잠시 공격속도가 크게 오른다.";
   }
 }

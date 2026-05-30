@@ -509,7 +509,7 @@ export class Enemy {
     const scale = this.isExploding ? 1 + (0.75 - this.explosionTimer) * 0.7 : 1;
     ctx.scale(scale, scale);
     ctx.fillStyle = this.hitFlash > 0 ? "#ffffff" : this.color;
-    ctx.strokeStyle = this.statusEffects.bind ? "#7ef0d6" : "#272333";
+    ctx.strokeStyle = this.statusEffects.bind ? "#7ef0d6" : this.statusEffects.slow ? "#9edaff" : "#272333";
     ctx.lineWidth = 3;
 
     if (this.behavior === "dash") {
@@ -533,8 +533,8 @@ export class Enemy {
     ctx.fillStyle = "#e3646a";
     ctx.fillRect(-barWidth / 2, -this.radius - 11, barWidth * Math.max(0, this.hp / this.maxHp), 4);
 
-    if (this.statusEffects.bleed || this.statusEffects.burn || this.statusEffects.armor_break) {
-      ctx.fillStyle = this.statusEffects.burn ? "#f5a65b" : "#ff5b6d";
+    if (this.statusEffects.bleed || this.statusEffects.burn || this.statusEffects.armor_break || this.statusEffects.slow) {
+      ctx.fillStyle = this.statusEffects.slow ? "#9edaff" : this.statusEffects.burn ? "#f5a65b" : "#ff5b6d";
       ctx.beginPath();
       ctx.arc(0, this.radius + 6, 3, 0, Math.PI * 2);
       ctx.fill();

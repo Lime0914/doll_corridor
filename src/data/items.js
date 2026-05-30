@@ -183,6 +183,7 @@ export const items = [
   {
     id: "rusted_thimble",
     name: "녹슨 골무",
+    minFloor: 2,
     type: "passive",
     description: "피격 시 20% 확률로 받는 피해를 절반으로 줄인다.",
     apply(player) {
@@ -192,6 +193,7 @@ export const items = [
   {
     id: "failed_stitch",
     name: "실패한 봉합선",
+    minFloor: 2,
     type: "double_edge",
     description: "최대 체력 +1, 이동속도 -7%. 튼튼하지만 몸이 조금 굳는다.",
     apply(player) {
@@ -203,6 +205,7 @@ export const items = [
   {
     id: "handful_needles",
     name: "바늘 한 줌",
+    minFloor: 2,
     type: "passive",
     description: "적 처치 시 15% 확률로 주변 적에게 작은 바늘 피해를 준다.",
     apply(player) {
@@ -212,10 +215,116 @@ export const items = [
   {
     id: "bound_wrist",
     name: "감긴 손목",
+    minFloor: 2,
     type: "passive",
     description: "무기 교체 후 2초간 공격속도 +20%.",
     apply(player) {
       player.itemEffects.boundWrist = true;
+    }
+  },
+  {
+    id: "tangled_spool",
+    name: "엉킨 실타래",
+    minFloor: 2,
+    type: "passive",
+    description: "둔화 상태 적에게 추가 피해 +10%, 속박 상태 적에게 추가 피해 +18%.",
+    apply(player) {
+      player.itemEffects.tangledSpool = true;
+    }
+  },
+  {
+    id: "sewing_oil",
+    name: "재봉틀 기름",
+    minFloor: 2,
+    type: "passive",
+    description: "공격속도 +10%. 대시 후 1초간 추가 공격속도 +8%.",
+    apply(player) {
+      player.attackSpeedMultiplier += 0.1;
+      player.itemEffects.sewingOil = true;
+    }
+  },
+  {
+    id: "blood_pincushion",
+    name: "피 묻은 바늘꽂이",
+    minFloor: 2,
+    type: "passive",
+    description: "출혈 피해 +25%. 출혈 적 공격 시 방당 1회 체력 회복템이 생길 수 있다.",
+    apply(player) {
+      player.itemEffects.bloodPincushion = true;
+      player.statusItemBonus = player.statusItemBonus || {};
+      player.statusItemBonus.bleedDamageMultiplier = (player.statusItemBonus.bleedDamageMultiplier || 1) * 1.25;
+    }
+  },
+  {
+    id: "snapped_pattern",
+    name: "끊어진 실패턴",
+    minFloor: 2,
+    type: "passive",
+    description: "피격 시 8초마다 주변에 피해 8의 실 폭발을 일으킨다.",
+    apply(player) {
+      player.itemEffects.snappedPattern = true;
+    }
+  },
+  {
+    id: "old_cutting_blade",
+    name: "낡은 재단도",
+    minFloor: 2,
+    type: "passive",
+    description: "체력 20% 이하 적에게 추가 피해. 일반 적 +25%, 보스 +10%.",
+    apply(player) {
+      player.itemEffects.oldCuttingBlade = true;
+    }
+  },
+  {
+    id: "needle_mark_map",
+    name: "바늘 자국 지도",
+    minFloor: 2,
+    type: "passive",
+    description: "정예방 클리어 시 단추 +5. 바늘 자국을 따라 보상을 더 잘 찾는다.",
+    apply(player) {
+      player.itemEffects.needleMarkMap = true;
+    }
+  },
+  {
+    id: "portable_needle_case",
+    name: "휴대용 바늘통",
+    minFloor: 2,
+    type: "active",
+    description: "Q 사용 시 주변 적에게 피해 8과 출혈을 주는 바늘 흩뿌리기를 장착한다.",
+    apply(player) {
+      player.activeItem = {
+        id: "portable_needle_case",
+        name: "휴대용 바늘통",
+        cooldown: 18
+      };
+    }
+  },
+  {
+    id: "tangled_thread_bomb",
+    name: "엉킨 실폭탄",
+    minFloor: 2,
+    type: "active",
+    description: "Q 사용 시 전방에 피해 6의 둔화 장판을 만드는 실폭탄 투척을 장착한다.",
+    apply(player) {
+      player.activeItem = {
+        id: "tangled_thread_bomb",
+        name: "엉킨 실폭탄",
+        cooldown: 22
+      };
+    }
+  },
+  {
+    id: "overheated_handle",
+    name: "과열 손잡이",
+    minFloor: 2,
+    type: "active",
+    description: "Q 사용 시 5초간 공격속도 +35%, 종료 후 짧게 둔화되는 과속 태엽을 장착한다.",
+    apply(player) {
+      player.activeItem = {
+        id: "overheated_handle",
+        name: "과열 손잡이",
+        cooldown: 30
+      };
     }
   },
   {
@@ -286,6 +395,7 @@ export const items = [
   {
     id: "tangled_thread",
     name: "엉킨 실뭉치",
+    minFloor: 2,
     type: "curse_growth",
     description: "이동속도 -8%. 20킬 달성 후 속박 폭발 확률이 크게 증가한다.",
     apply(player) {

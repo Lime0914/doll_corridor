@@ -76,5 +76,108 @@ export const weapons = [
       bossDamage: 35,
       description: "전방 넓은 범위를 베어 체력이 낮은 일반 적을 처형하고, 보스에게는 고정 피해를 준다."
     }
+  },
+  {
+    id: "rusty_cutting_knife",
+    name: "녹슨 재단칼",
+    minFloor: 2,
+    type: "melee",
+    damage: 13,
+    cooldown: 0.48,
+    range: 86,
+    arc: Math.PI * 0.95,
+    statusEffect: "bleed",
+    color: "#c58b62",
+    description: "2층 바늘 공방부터 등장하는 넓은 베기 무기. 여러 적에게 출혈을 걸기 좋다.",
+    skill: {
+      name: "재단선",
+      cooldown: 8,
+      damage: 24,
+      range: 280,
+      description: "전방에 긴 절단선을 그어 적에게 피해와 출혈을 준다."
+    }
+  },
+  {
+    id: "needle_gun",
+    name: "바늘총",
+    minFloor: 2,
+    type: "projectile",
+    damage: 4,
+    cooldown: 0.16,
+    projectileSpeed: 620,
+    projectileRange: 590,
+    statusEffect: "bleed",
+    color: "#f5efe4",
+    description: "2층 바늘 공방부터 등장하는 빠른 연사 무기. 상태이상 아이템과 궁합이 좋다.",
+    skill: {
+      name: "바늘비",
+      cooldown: 10,
+      damage: 6,
+      count: 9,
+      description: "전방 넓은 범위로 바늘을 흩뿌려 여러 번 피해와 출혈을 준다."
+    }
+  },
+  {
+    id: "thread_saw",
+    name: "실톱",
+    minFloor: 2,
+    type: "melee",
+    damage: 7,
+    cooldown: 0.22,
+    range: 82,
+    arc: Math.PI * 0.42,
+    statusEffect: "armor_break",
+    color: "#7ef0d6",
+    description: "2층 바늘 공방부터 등장하는 중거리 지속 타격형 무기. 방어력 감소와 둔화 시너지가 좋다.",
+    skill: {
+      name: "팽팽한 절단실",
+      cooldown: 12,
+      damage: 18,
+      range: 260,
+      slowDuration: 4,
+      description: "전방에 팽팽한 실선을 설치하듯 긋고, 맞은 적에게 피해와 둔화를 준다."
+    }
+  },
+  {
+    id: "large_rusty_needle",
+    name: "녹슨 대바늘",
+    minFloor: 2,
+    type: "heavy_melee",
+    damage: 20,
+    cooldown: 0.86,
+    range: 118,
+    arc: Math.PI * 0.28,
+    statusEffect: "bind",
+    color: "#bfc0b6",
+    description: "2층 바늘 공방부터 등장하는 긴 찌르기 무기. 일직선 적에게 강하다.",
+    skill: {
+      name: "꿰뚫는 봉합",
+      cooldown: 11,
+      damage: 28,
+      range: 220,
+      bindDuration: 0.8,
+      description: "전방으로 짧게 돌진하며 경로상의 적을 찌르고 속박한다."
+    }
+  },
+  {
+    id: "sewing_handle",
+    name: "재봉틀 손잡이",
+    minFloor: 2,
+    type: "melee",
+    damage: 5,
+    cooldown: 0.18,
+    range: 58,
+    arc: Math.PI * 0.72,
+    statusEffect: "slow",
+    color: "#d9b36b",
+    description: "2층 바늘 공방부터 등장하는 짧은 근접 연타 무기. 맞은 적을 느리게 만든다.",
+    skill: {
+      name: "박음질 난타",
+      cooldown: 9,
+      damage: 6,
+      hits: 6,
+      range: 86,
+      description: "전방 짧은 범위를 빠르게 연속 공격하고 마지막 타격으로 밀쳐낸다."
+    }
   }
 ];

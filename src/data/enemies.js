@@ -61,6 +61,7 @@ export const enemies = [
   },
   {
     id: "needle_rat_doll",
+    minFloor: 2,
     name: "바늘쥐 인형",
     hp: 24,
     speed: 132,
@@ -71,6 +72,7 @@ export const enemies = [
   },
   {
     id: "thread_spool_doll",
+    minFloor: 2,
     name: "실감개 인형",
     hp: 38,
     speed: 62,
@@ -81,6 +83,7 @@ export const enemies = [
   },
   {
     id: "rusty_scissor_doll",
+    minFloor: 2,
     name: "녹슨 가위손 인형",
     hp: 54,
     speed: 66,
@@ -91,6 +94,7 @@ export const enemies = [
   },
   {
     id: "sewing_turret",
+    minFloor: 2,
     name: "재봉틀 기생체",
     hp: 46,
     speed: 0,
@@ -101,6 +105,7 @@ export const enemies = [
   },
   {
     id: "auto_sewing_turret",
+    minFloor: 2,
     name: "자동 재봉틀 기생체",
     hp: 82,
     speed: 0,

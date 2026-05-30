@@ -335,8 +335,25 @@ export class Game {
       zone.timer -= deltaTime;
       zone.pulse = (zone.pulse || 0) + deltaTime * 4;
       const dist = Math.hypot(this.player.x - zone.x, this.player.y - zone.y);
-      if (dist <= zone.radius + this.player.radius) {
+      if (zone.affectsPlayer !== false && dist <= zone.radius + this.player.radius) {
         this.player.applySlow(0.2, zone.slowMultiplier ?? 0.75);
+      }
+      if (zone.affectsEnemies) {
+        zone.tickTimer = (zone.tickTimer ?? 0) - deltaTime;
+        const canTick = zone.tickTimer <= 0;
+        if (canTick) zone.tickTimer = zone.tickInterval ?? 0.45;
+        for (const enemy of this.enemies) {
+          if (enemy.isDead) continue;
+          const enemyDistance = Math.hypot(enemy.x - zone.x, enemy.y - zone.y);
+          if (enemyDistance > zone.radius + enemy.radius) continue;
+          this.statusEffectSystem.apply(enemy, "slow", {
+            duration: zone.enemySlowDuration ?? 0.35,
+            speedMultiplier: zone.enemySlowMultiplier ?? 0.65
+          });
+          if (canTick && zone.damagePerTick) {
+            enemy.takeDamage(zone.damagePerTick, this);
+          }
+        }
       }
     }
     this.threadZones = this.threadZones.filter((zone) => zone.timer > 0);
@@ -352,13 +369,20 @@ export class Game {
     this.needleTraps = this.needleTraps.filter((trap) => trap.timer > -0.22);
   }
 
-  spawnThreadZone(x, y, radius = 55, timer = 8) {
+  spawnThreadZone(x, y, radius = 55, timer = 8, options = {}) {
     this.threadZones.push({
       x,
       y,
       radius,
       timer,
-      slowMultiplier: 0.75,
+      slowMultiplier: options.slowMultiplier ?? 0.75,
+      affectsPlayer: options.affectsPlayer ?? true,
+      affectsEnemies: options.affectsEnemies ?? false,
+      enemySlowMultiplier: options.enemySlowMultiplier ?? 0.65,
+      enemySlowDuration: options.enemySlowDuration ?? 0.35,
+      damagePerTick: options.damagePerTick ?? 0,
+      tickInterval: options.tickInterval ?? 0.45,
+      tickTimer: options.tickInterval ?? 0.45,
       pulse: Math.random() * Math.PI * 2
     });
   }
@@ -409,6 +433,11 @@ export class Game {
     if (this.player.itemEffects.madamNeedle && Math.random() < (hasStatus ? 0.18 : 0.12)) {
       enemy.takeDamage(6, this);
       this.addRadialEffect(enemy.x, enemy.y, 38, "#f5efe4");
+    }
+
+    if (this.player.itemEffects.bloodPincushion && enemy.statusEffects?.bleed && !this.roomSystem.currentRoom?.bloodPincushionUsed && Math.random() < 0.1) {
+      this.roomSystem.currentRoom.bloodPincushionUsed = true;
+      this.items.push(this.itemSystem.createReward(this.dropSystem.createHealReward(1), enemy.x, enemy.y, { roomReward: false }));
     }
 
     if (this.player.itemEffects.scissorBrooch && enemy.hp / enemy.maxHp <= 0.15) {
@@ -486,6 +515,11 @@ export class Game {
       this.player.redThreadStacks = Math.min(3, (this.player.redThreadStacks || 0) + 1);
       messages.push(`붉은 실 중첩 ${this.player.redThreadStacks}/3.`);
     }
+
+    if (this.player.itemEffects.needleMarkMap && room.type === "elite") {
+      this.player.coins += 5;
+      messages.push("바늘 자국 지도: 단추 +5.");
+    }
     return messages.join(" ");
   }
 
@@ -520,15 +554,15 @@ export class Game {
       this.player.coins += 1;
     }
 
-    if (this.player.itemEffects.handfulNeedles && Math.random() < 0.15) {
+    if (this.player.itemEffects.handfulNeedles && Math.random() < 0.18) {
       for (const other of this.enemies) {
         if (other === enemy || other.isDead) continue;
         const dist = Math.hypot(other.x - enemy.x, other.y - enemy.y);
-        if (dist <= 110 + other.radius) {
-          other.takeDamage(5, this);
+        if (dist <= 90 + other.radius) {
+          other.takeDamage(6, this);
         }
       }
-      this.addRadialEffect(enemy.x, enemy.y, 110, "#f5efe4");
+      this.addRadialEffect(enemy.x, enemy.y, 90, "#f5efe4");
     }
 
     if (this.player.growthCurses.tangledThread && !this.player.growthCurses.tangledThreadComplete && this.player.killCount >= 20) {

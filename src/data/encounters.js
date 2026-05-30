@@ -97,6 +97,7 @@ export const encounterNpcs = [
   },
   {
     id: "broken_soldier_doll",
+    minFloor: 2,
     name: "끊어진 병정 인형",
     color: "#9a8c78",
     intro: [
@@ -162,6 +163,7 @@ export const encounterNpcs = [
   },
   {
     id: "needle_sewer_doll",
+    minFloor: 2,
     name: "바늘을 삼킨 재봉 인형",
     color: "#7ef0d6",
     intro: [
@@ -195,6 +197,7 @@ export const encounterNpcs = [
   },
   {
     id: "mirror_doll",
+    minFloor: 3,
     name: "거울 속 인형",
     color: "#6f5f9e",
     intro: [
@@ -227,6 +230,7 @@ export const encounterNpcs = [
   },
   {
     id: "quiet_music_box_doll",
+    minFloor: 2,
     name: "조용한 오르골 인형",
     color: "#9edaff",
     intro: [
@@ -259,6 +263,7 @@ export const encounterNpcs = [
   },
   {
     id: "half_sewn_assistant_doll",
+    minFloor: 2,
     name: "반쯤 꿰맨 조수 인형",
     color: "#c9a88b",
     intro: [
@@ -293,6 +298,7 @@ export const encounterNpcs = [
   },
   {
     id: "rusty_sewing_keeper",
+    minFloor: 2,
     name: "녹슨 재봉틀 관리인",
     color: "#8a7f75",
     intro: [

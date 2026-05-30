@@ -24,6 +24,7 @@ export class EnemySystem {
   createRoomEnemies(game, roomIndex, countOverride = null) {
     const count = countOverride ?? Math.min(3 + Math.ceil(roomIndex / 2), 6);
     const result = [];
+    const floor = game.currentFloor || 1;
     if (game.currentFloor === 2) {
       const pool =
         game.roomSystem.currentRoom?.type === "elite"
@@ -37,7 +38,8 @@ export class EnemySystem {
     }
 
     for (let index = 0; index < count; index += 1) {
-      const available = enemies.slice(0, Math.min(enemies.length, 2 + Math.ceil(roomIndex / 2)));
+      const floorPool = enemies.filter((enemy) => (enemy.minFloor || 1) <= floor);
+      const available = floorPool.slice(0, Math.min(floorPool.length, 2 + Math.ceil(roomIndex / 2)));
       result.push(this.createEnemy(pick(available), game));
     }
     return result;
