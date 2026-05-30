@@ -4,9 +4,9 @@ export const weaponUpgrades = {
     color: "#ffb0b8",
     changes: {
       damage: 13,
-      range: 72,
+      range: 86,
       skill: {
-        range: 210
+        range: 260
       }
     },
     blacksmithLine: "칼등에 실을 다시 감았다. 이제 베인 자리는 쉽게 닫히지 않을 거다."
@@ -15,8 +15,8 @@ export const weaponUpgrades = {
     upgradedName: "매듭 활",
     color: "#7ef0d6",
     changes: {
-      damage: 10,
-      projectileSpeed: 500,
+      damage: 8,
+      projectileSpeed: 440,
       skill: {
         bindDuration: 2.5,
         bindRadius: 92
@@ -28,7 +28,7 @@ export const weaponUpgrades = {
     upgradedName: "녹아내린 지팡이",
     color: "#ff8f4f",
     changes: {
-      damage: 9,
+      damage: 7.5,
       skill: {
         radius: 92,
         duration: 4.8
@@ -67,11 +67,11 @@ export const weaponUpgrades = {
     upgradedName: "연발 바늘총",
     color: "#fff4cf",
     changes: {
-      damage: 5,
-      cooldown: 0.14,
-      projectileSpeed: 660,
+      damage: 4,
+      cooldown: 0.18,
+      projectileSpeed: 600,
       skill: {
-        count: 12
+        count: 10
       }
     },
     blacksmithLine: "바늘총의 박자를 더 촘촘하게 맞췄다. 한 번 당기면 더 많은 바늘이 날아간다."
